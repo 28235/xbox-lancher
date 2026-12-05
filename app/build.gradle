@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.alpha.home'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.alpha.home'
+        minSdk 26
+        targetSdk 34
+        versionCode 2
+        versionName '2.0'
+        buildConfigField 'String', 'XBL_KEY', "\"${(System.getenv('XBL_KEY') ?: '').trim()}\""
+        buildConfigField 'String', 'MS_CLIENT_ID', "\"${(System.getenv('MS_CLIENT_ID') ?: '').trim()}\""
+    }
+    buildFeatures { buildConfig true }
+    // Optional fixed signing key: only used when the workflow provides it (keeps updates installable over the old app).
+    def ks = file('personal.keystore')
+    if (ks.exists() && System.getenv('KS_PASS')) {
+        signingConfigs {
+            personal {
+                storeFile ks
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KS_ALIAS') ?: 'personal'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+        buildTypes { debug { signingConfig signingConfigs.personal } }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false }
+}
